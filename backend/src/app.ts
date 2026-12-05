@@ -75,22 +75,3 @@ export function createApp(): Express {
 
   return app;
 }
-
-// Vercel "node" framework entrypoint: export the Express app instance as the
-// default export. Vercel's framework detects the Express app (a function with
-// .handle/.listen) and routes every request to it. The app is created at module
-// load; if creation throws, a fallback app returns the real error as JSON so the
-// cause is visible instead of a generic FUNCTION_INVOCATION_FAILED page.
-let _app: Express;
-try {
-  _app = createApp();
-} catch (err) {
-  const message = err instanceof Error ? err.message : 'createApp() failed.';
-  console.error('[clinicflow-backend] createApp() failed:', message);
-  _app = express();
-  _app.use((_req: Request, res: Response) => {
-    res.status(500).json({ error: { code: 'INIT_ERROR', message } });
-  });
-}
-
-export default _app;
