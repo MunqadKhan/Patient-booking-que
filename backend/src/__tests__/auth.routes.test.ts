@@ -40,13 +40,13 @@ describe('auth routes', () => {
   });
 
   it('GET /api/v1/auth/me without a session returns 401', async () => {
-    const app: Express = createApp();
+    const app: Express = await createApp();
     const response = await request(app).get('/api/v1/auth/me').expect(401);
     expect(response.body.error.code).toBe('UNAUTHENTICATED');
   });
 
   it('POST /api/v1/auth/login with valid credentials returns user + CSRF token and sets a session cookie', async () => {
-    const app: Express = createApp();
+    const app: Express = await createApp();
     const hash = await hashPassword('Demo@123456');
     findByEmail.mockImplementation(async () => ({ ...userFixture(), passwordHash: hash }));
 
@@ -67,7 +67,7 @@ describe('auth routes', () => {
   });
 
   it('POST /api/v1/auth/login with a wrong password returns 401', async () => {
-    const app: Express = createApp();
+    const app: Express = await createApp();
     const hash = await hashPassword('Demo@123456');
     findByEmail.mockImplementation(async () => ({ ...userFixture(), passwordHash: hash }));
 
@@ -79,12 +79,12 @@ describe('auth routes', () => {
   });
 
   it('POST /api/v1/auth/login with missing fields returns 400', async () => {
-    const app: Express = createApp();
+    const app: Express = await createApp();
     await request(app).post('/api/v1/auth/login').send({ email: '' }).expect(400);
   });
 
   it('POST /api/v1/auth/logout without a CSRF token is rejected', async () => {
-    const app: Express = createApp();
+    const app: Express = await createApp();
     const hash = await hashPassword('Demo@123456');
     findByEmail.mockImplementation(async () => ({ ...userFixture(), passwordHash: hash }));
 
@@ -99,7 +99,7 @@ describe('auth routes', () => {
   });
 
   it('POST /api/v1/auth/logout with the CSRF token succeeds and destroys the session', async () => {
-    const app: Express = createApp();
+    const app: Express = await createApp();
     const hash = await hashPassword('Demo@123456');
     findByEmail.mockImplementation(async () => ({ ...userFixture(), passwordHash: hash }));
 

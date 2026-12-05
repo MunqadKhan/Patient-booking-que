@@ -1,16 +1,25 @@
-import express, { type Express, type NextFunction, type Request, type Response } from 'express';
-import cors from 'cors';
-import session from 'express-session';
-import { appConfig } from './config/env.js';
-import { createAuthRouter } from './modules/auth/auth.routes.js';
-import { createSessionStore } from './modules/auth/session-store.js';
-import { verifyCsrf } from './middleware/csrf.js';
+import type { Express, NextFunction, Request, Response } from 'express';
 
 /**
- * Builds the Express application. Kept separate from server.ts so tests can
+ * Builds the Express application. Kept separate from bootstrap.ts so tests can
  * mount the app on an ephemeral port without binding a fixed one.
+ *
+ * NOTE: this factory is intentionally resilient — it must never throw. Vercel's
+ * `node` framework evaluates the entry module when the function loads; a throw
+ * at module-load or first-request time crashes the whole function before any
+ * error handler can run, producing a generic 500 FUNCTION_INVOCATION_FAILED.
+ * Any failure here is instead surfaced as a JSON error response.
  */
-export function createApp(): Express {
+export async function createApp(): Promise<Express> {
+  const { appConfig } = await import('./config/env.js');
+
+  const express = (await import('express')).default;
+  const cors = (await import('cors')).default;
+  const session = (await import('express-session')).default;
+  const { createAuthRouter } = await import('./modules/auth/auth.routes.js');
+  const { createSessionStore } = await import('./modules/auth/session-store.js');
+  const { verifyCsrf } = await import('./middleware/csrf.js');
+
   const app = express();
 
   app.set('trust proxy', 1);
@@ -76,27 +85,43 @@ export function createApp(): Express {
   return app;
 }
 
-// Vercel "node" framework entrypoint: export a lazy Express app so the
-// framework recognizes and invokes it (it expects a default export that is a
-// function with .handle/.listen). The real app (createApp) is built on the
-// FIRST request inside a try/catch — if it throws, the error is returned as
-// JSON instead of crashing the function at module load (which produced
-// FUNCTION_INVOCATION_FAILED when createApp() ran at module-load time).
-const lazyApp = express();
+/**
+ * Diagnostic error payload: reports the real failure reason as JSON so the
+ * function never dies with Vercel's opaque FUNCTION_INVOCATION_FAILED page.
+ */
+function errorResponse(res: Response, code: string, message: string, detail?: unknown): void {
+  console.error(`[clinicflow-backend] ${code}:`, message, detail ?? '');
+  res.status(500).json({ error: { code, message } });
+}
+
+// Vercel `node` framework entrypoint. The launcher requires the default export
+// to be a function or an HTTP server. We export a plain request handler that
+// builds the real Express app lazily on the first request, inside a try/catch,
+// so a load-time failure is reported as JSON instead of crashing the function.
 let _realApp: Express | null = null;
+let _initError: { code: string; message: string } | null = null;
 
-lazyApp.use((req: Request, res: Response, next: NextFunction) => {
-  if (!_realApp) {
-    try {
-      _realApp = createApp();
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'createApp() failed.';
-      console.error('[clinicflow-backend] createApp() failed:', message);
-      res.status(500).json({ error: { code: 'INIT_ERROR', message } });
-      return;
-    }
+export default function handler(req: Request, res: Response, next: NextFunction): void {
+  if (_realApp) {
+    _realApp(req, res, next);
+    return;
   }
-  _realApp(req, res, next);
-});
 
-export default lazyApp;
+  if (_initError) {
+    errorResponse(res, _initError.code, _initError.message);
+    return;
+  }
+
+  createApp()
+    .then((app) => {
+      _realApp = app;
+      app(req, res, next);
+    })
+    .catch((err: unknown) => {
+      _initError = {
+        code: 'INIT_ERROR',
+        message: err instanceof Error ? err.message : 'Application initialization failed.',
+      };
+      errorResponse(res, _initError.code, _initError.message, err);
+    });
+}

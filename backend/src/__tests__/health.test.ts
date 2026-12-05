@@ -1,8 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
+import type { Express } from 'express';
 import { createApp } from '../app.js';
 
-const app = createApp();
+let app: Express;
+
+beforeAll(async () => {
+  app = await createApp();
+});
 
 describe('health endpoints', () => {
   it('GET /api/v1/health returns 200 with status ok', async () => {
