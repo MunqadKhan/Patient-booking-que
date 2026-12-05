@@ -24,3 +24,6 @@ coverage/
 
 # Vercel
 .vercel/
+
+# TypeScript build info
+*.tsbuildinfo
