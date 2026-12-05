@@ -76,7 +76,27 @@ export function createApp(): Express {
   return app;
 }
 
-// Vercel "node" framework entrypoint: export the Express app instance as the
-// default handler so the serverless function serves every route directly at
-// the root path (no vercel.json rewrite required).
-export default createApp();
+// Vercel "node" framework entrypoint: export a request handler function so the
+// serverless function serves every route directly at the root path (no
+// vercel.json rewrite required). The Express app is created once per cold
+// start and cached. Any error during creation or invocation is captured and
+// returned as JSON so the real cause is visible instead of a generic 500.
+let _app: Express | null = null;
+
+function getApp(): Express {
+  if (!_app) {
+    _app = createApp();
+  }
+  return _app;
+}
+
+export default function handler(req: Request, res: Response): void {
+  try {
+    const app = getApp();
+    app(req, res);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Internal server error.';
+    console.error('[clinicflow-backend] handler error:', message);
+    res.status(500).json({ error: { code: 'INTERNAL_ERROR', message } });
+  }
+}
