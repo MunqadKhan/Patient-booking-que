@@ -72,3 +72,28 @@ All notable changes to this project are documented here. Format follows Keep a C
   isolation); frontend lint/typecheck/build clean.
 - Live test: backend + frontend together; health, 401 unauthenticated, 400 validation,
   and frontend serving all verified.
+
+### Phase 4 — Clinic management
+
+- **Backend** (`backend/src/modules/clinics/`):
+  - `clinics.repo.ts` — data access for the `clinics` table: list (tenant-scoped by
+    membership), search, find-by-id/slug, create, update, set-status, and unique-slug
+    generation (`-2`, `-3`, ... on collision). Public shape never leaks internal fields.
+  - `clinics.service.ts` — business logic + validation: name/slug/working-days/time
+    validation, tenant-isolation check (`assertClinicAccess`), owner/Super-Admin
+    permission rules for edits and status changes.
+  - `clinics.routes.ts` — `GET /clinics`, `GET /clinics/search` (Super Admin),
+    `POST /clinics` (Super Admin), `GET /clinics/:id` (tenant-scoped),
+    `GET /clinics/slug/:slug` (public page), `PATCH /clinics/:id`,
+    `PATCH /clinics/:id/status`. Mounted under `/api/v1/clinics`.
+- **Frontend** (`frontend/src/features/clinics/`):
+  - `clinics-api.ts` — API client + helpers (working-days label, time formatting).
+  - `ClinicForm.tsx` — shared clinic profile + operating-hours form (name, slug,
+    description, address, contact, timezone, working-days toggles, opening/closing).
+  - `ClinicsPage.tsx` — clinics list; Super Admin can create a clinic inline.
+  - `ClinicDetailPage.tsx` — owner dashboard with profile view/edit and status toggle.
+  - `App.tsx` — dashboard layout shell with top nav (Overview / Clinics), wiring the
+    new routes under the protected layout.
+- **Tests**: backend 40/40 passed (11 new clinics tests covering listing, auth
+  requirement, Super-Admin-only creation, validation, tenant isolation on read,
+  status changes, and public slug resolution). Frontend typecheck/lint/build clean.

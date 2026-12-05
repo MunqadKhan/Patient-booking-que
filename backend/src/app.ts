@@ -18,6 +18,7 @@ export async function createApp(): Promise<Express> {
   const session = (await import('express-session')).default;
   const { createAuthRouter } = await import('./modules/auth/auth.routes.js');
   const { createSessionStore } = await import('./modules/auth/session-store.js');
+  const { createClinicsRouter } = await import('./modules/clinics/clinics.routes.js');
   const { verifyCsrf } = await import('./middleware/csrf.js');
 
   const app = express();
@@ -65,9 +66,10 @@ export async function createApp(): Promise<Express> {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
   });
 
-  // Versioned API: auth first, then CSRF protection for all state-changing
-  // requests, then feature routers as they are added.
+  // Versioned API: auth first, then clinic management, then CSRF protection
+  // for all state-changing requests, then feature routers as they are added.
   app.use('/api/v1/auth', createAuthRouter());
+  app.use('/api/v1/clinics', createClinicsRouter());
   app.use('/api/v1', verifyCsrf);
 
   // JSON 404 for any unmatched API route (never leak HTML or stack traces).

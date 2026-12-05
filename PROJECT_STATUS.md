@@ -1,17 +1,17 @@
 # PROJECT_STATUS — ClinicFlow
 
 **Project:** ClinicFlow — multi-clinic digital token & appointment management platform
-**Status:** Phase 3 (Authentication and permissions) — COMPLETE, awaiting user approval for Phase 4
+**Status:** Phase 4 (Clinic management) — COMPLETE, awaiting user approval for Phase 5
 **Last updated:** 2026-12-05
 **Branch:** `arena/608ae09d-patient-booking-que` (from `main` @ 8fb8024)
 
 ## Current phase
 
-Phase 3 (Authentication and permissions) — COMPLETE. Argon2id password hashing,
-server-managed sessions (memory store for local dev, PostgreSQL store for production),
-CSRF protection, role-based authorization, clinic-membership (tenant) checks, super-admin
-bootstrap script, login/logout/me API, and protected frontend routes (login page +
-route guard). Backend 29/29 tests pass. Next: Phase 4 — Clinic management.
+Phase 4 (Clinic management) — COMPLETE. Clinic creation/onboarding (Super Admin),
+clinic profile editing (owner/Super Admin), public slug, status toggle
+(PENDING/ACTIVE/SUSPENDED), operating hours and working days, owner dashboard,
+and the clinics management UI. Tenant isolation enforced on every read.
+Backend 40/40 tests pass. Next: Phase 5.
 
 ## Repository assessment
 
@@ -194,7 +194,6 @@ CHANGELOG.md, root `package.json` (workspaces). `tests/`, `docs/`, `AGENTS.md`, 
 
 ## Next step (pending approval)
 
-**Phase 4 — Clinic management:** clinic creation/onboarding (Super Admin), clinic
-profile, public slug, status, operating hours and working days, owner dashboard, and
-the public clinic page. Stop for approval after tenant-isolation and permission tests
-pass.
+**Phase 5 — Queue & token management:** doctor schedules, queue creation, token
+generation/serving, queue status board, and queue-event history. Stop for approval
+after tenant-isolation and permission tests pass.
