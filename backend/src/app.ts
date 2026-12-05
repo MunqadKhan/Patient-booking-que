@@ -75,3 +75,28 @@ export function createApp(): Express {
 
   return app;
 }
+
+// Vercel "node" framework entrypoint: export a lazy Express app so the
+// framework recognizes and invokes it (it expects a default export that is a
+// function with .handle/.listen). The real app (createApp) is built on the
+// FIRST request inside a try/catch — if it throws, the error is returned as
+// JSON instead of crashing the function at module load (which produced
+// FUNCTION_INVOCATION_FAILED when createApp() ran at module-load time).
+const lazyApp = express();
+let _realApp: Express | null = null;
+
+lazyApp.use((req: Request, res: Response, next: NextFunction) => {
+  if (!_realApp) {
+    try {
+      _realApp = createApp();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'createApp() failed.';
+      console.error('[clinicflow-backend] createApp() failed:', message);
+      res.status(500).json({ error: { code: 'INIT_ERROR', message } });
+      return;
+    }
+  }
+  _realApp(req, res, next);
+});
+
+export default lazyApp;
