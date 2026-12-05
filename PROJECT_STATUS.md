@@ -1,16 +1,17 @@
 # PROJECT_STATUS — ClinicFlow
 
 **Project:** ClinicFlow — multi-clinic digital token & appointment management platform
-**Status:** Phase 2 (Database) — COMPLETE, awaiting user approval for Phase 3
+**Status:** Phase 3 (Authentication and permissions) — COMPLETE, awaiting user approval for Phase 4
 **Last updated:** 2026-12-05
 **Branch:** `arena/608ae09d-patient-booking-que` (from `main` @ 8fb8024)
 
 ## Current phase
 
-Phase 2 (Database) — COMPLETE. Full normalized schema (14 entities) is defined in Drizzle,
-applied to the Supabase project, seeded with fictional demo data, and documented.
-Backend tests (Vitest + Supertest) run with every change. No product features beyond the
-health check are implemented yet — Phase 3 is Authentication.
+Phase 3 (Authentication and permissions) — COMPLETE. Argon2id password hashing,
+server-managed sessions (memory store for local dev, PostgreSQL store for production),
+CSRF protection, role-based authorization, clinic-membership (tenant) checks, super-admin
+bootstrap script, login/logout/me API, and protected frontend routes (login page +
+route guard). Backend 29/29 tests pass. Next: Phase 4 — Clinic management.
 
 ## Repository assessment
 
@@ -146,9 +147,54 @@ CHANGELOG.md, root `package.json` (workspaces). `tests/`, `docs/`, `AGENTS.md`, 
   validated lazily the moment the database module initializes.
 - No authentication, no features beyond the health check — Phase 1 is a skeleton only.
 
+## Phase 3 results — Authentication and permissions (2026-12-05)
+
+**Implemented (backend):**
+
+- Argon2id password hashing (`src/modules/auth/password.ts`) — verified in tests.
+- Server-managed sessions via `express-session` with a swappable store:
+  `MemorySessionStore` (local dev) / `PostgresSessionStore` (production), plus a new
+  `sessions` table (migration `0002_odd_shaman.sql`, applied to Supabase).
+- Auth API: `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`. Login is rate
+  limited (10 attempts / 15 min per IP). Responses never expose `password_hash`.
+- CSRF protection: per-session token issued at login, required via `x-csrf-token`
+  header on all state-changing requests (login itself is exempt as the issuer).
+- Authorization middleware: `requireAuth` (re-reads the user from DB every request),
+  `requireRole(...roles)`, `requireClinicMembership` (server-side tenant check against
+  `clinic_memberships`; Super Admin bypasses with audited platform access).
+- Repository pattern (`users.repo.ts`, `memberships.repo.ts`) for mockable, testable
+  data access. Super-admin bootstrap script (`npm run bootstrap:admin`).
+- Login failure is timing-safe (verifies against a dummy hash when the user is unknown).
+
+**Implemented (frontend):**
+
+- `react-router-dom` with a `LoginPage` (real API call, error states), `AuthProvider`
+  (session restore via `/auth/me`), `ProtectedRoute` guard (redirects to `/login`),
+  and an authenticated dashboard shell showing the real signed-in user.
+- API client with `credentials: 'include'` and automatic `x-csrf-token` header.
+
+**Tests (29/29 passed) — covers the brief's required scenarios:**
+
+- Password: hash/verify roundtrip, wrong password, malformed hash, unique salts.
+- Service: login success/failure/disabled, no hash leakage, timing-safe unknown user.
+- Routes: `/auth/me` unauthenticated → 401; login sets session cookie + CSRF token;
+  wrong password → 401; missing fields → 400; logout without CSRF → 403; logout with
+  CSRF → 200 and session destroyed.
+- Middleware: receptionist blocked from Super Admin action (403); **cross-tenant
+  isolation: a clinic A user requesting clinic B data is blocked (403)**; Super Admin
+  membership bypass works.
+
+**Commands run and results:**
+
+- Backend: lint 0 errors/warnings, typecheck pass, tests 29/29, build pass.
+- Frontend: lint 0 errors/warnings, typecheck pass, build pass.
+- Live test: backend + frontend run together; health ok; `/auth/me` → 401; login
+  validation → 400; frontend login page served. Full DB-backed login is exercised in
+  deployment/CI (the sandbox cannot reach the database — see Phase 2 blocker).
+
 ## Next step (pending approval)
 
-**Phase 3 — Authentication and permissions:** login/logout with Argon2id password
-hashing, server-managed sessions, role-based authorization, clinic membership checks,
-secure local super-admin bootstrap, and protected frontend routes. Stop for approval
-after tests (role tests, unauthenticated API tests, cross-tenant tests) pass.
+**Phase 4 — Clinic management:** clinic creation/onboarding (Super Admin), clinic
+profile, public slug, status, operating hours and working days, owner dashboard, and
+the public clinic page. Stop for approval after tenant-isolation and permission tests
+pass.

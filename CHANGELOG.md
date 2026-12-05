@@ -52,3 +52,23 @@ All notable changes to this project are documented here. Format follows Keep a C
 - **Environment limitation documented:** sandbox cannot reach `db.*.supabase.co` or apt
   repos, so DB migrations/seed run via the Supabase connector; integration tests run in
   CI/deployment.
+
+### Phase 3 — Authentication and permissions
+
+- Added Argon2id password hashing with a timing-safe login flow (dummy-hash verification
+  for unknown users).
+- Added server-managed sessions (`express-session`) with MemoryStore (local) and
+  PostgresSessionStore (production); new `sessions` table via migration
+  `0002_odd_shaman.sql` applied to Supabase.
+- Added auth API: `POST /auth/login` (rate-limited), `POST /auth/logout`,
+  `GET /auth/me`; CSRF tokens required on all state-changing requests.
+- Added authorization middleware: `requireAuth`, `requireRole`,
+  `requireClinicMembership` (server-side tenant isolation checks).
+- Added repository layer (`users.repo.ts`, `memberships.repo.ts`) and super-admin
+  bootstrap script (`npm run bootstrap:admin`).
+- Frontend: react-router with login page, auth provider (session restore), protected
+  route guard, authenticated dashboard shell, and an API client with credentials + CSRF.
+- Tests: backend 29/29 passed (password, service, routes, middleware, cross-tenant
+  isolation); frontend lint/typecheck/build clean.
+- Live test: backend + frontend together; health, 401 unauthenticated, 400 validation,
+  and frontend serving all verified.

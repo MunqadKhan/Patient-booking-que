@@ -339,6 +339,20 @@ export const auditLogs = pgTable(
   ],
 );
 
+// ---------------------------------------------------------------------------
+// Sessions (server-managed sessions persistence)
+// ---------------------------------------------------------------------------
+
+export const sessions = pgTable(
+  'sessions',
+  {
+    sid: varchar('sid', { length: 128 }).primaryKey(),
+    data: jsonb('data').notNull(),
+    expires: timestamp('expires', { withTimezone: true }).notNull(),
+  },
+  (table) => [index('sessions_expires_idx').on(table.expires)],
+);
+
 export type Clinic = typeof clinics.$inferSelect;
 export type Doctor = typeof doctors.$inferSelect;
 export type Booking = typeof bookings.$inferSelect;

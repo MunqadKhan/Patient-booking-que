@@ -21,3 +21,16 @@ export function createDatabase() {
   const db = drizzle(pool, { schema });
   return { db, pool };
 }
+
+let sharedInstance: ReturnType<typeof createDatabase> | null = null;
+
+/**
+ * Returns the shared database client, creating it on first use. Tests can
+ * replace this by mocking the module.
+ */
+export function getDb(): ReturnType<typeof createDatabase>['db'] {
+  if (!sharedInstance) {
+    sharedInstance = createDatabase();
+  }
+  return sharedInstance.db;
+}

@@ -1,6 +1,10 @@
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
+import session from 'express-session';
 import { appConfig } from './config/env.js';
+import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createSessionStore } from './modules/auth/session-store.js';
+import { verifyCsrf } from './middleware/csrf.js';
 
 /**
  * Builds the Express application. Kept separate from server.ts so tests can
@@ -9,14 +13,35 @@ import { appConfig } from './config/env.js';
 export function createApp(): Express {
   const app = express();
 
+  app.set('trust proxy', 1);
+
   app.use(
     cors({
       origin: [appConfig.frontendUrl],
       methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'x-csrf-token'],
+      credentials: true,
     }),
   );
   app.use(express.json());
+
+  // Server-managed sessions. The cookie is httpOnly; the CSRF token is issued
+  // in the login response and must be sent back in the x-csrf-token header.
+  app.use(
+    session({
+      name: 'clinicflow.sid',
+      secret: appConfig.sessionSecret,
+      store: createSessionStore(),
+      resave: false,
+      saveUninitialized: false,
+      cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: appConfig.nodeEnv === 'production',
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      },
+    }),
+  );
 
   app.get('/api/v1/health', (_req, res) => {
     res.json({
@@ -30,6 +55,11 @@ export function createApp(): Express {
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
   });
+
+  // Versioned API: auth first, then CSRF protection for all state-changing
+  // requests, then feature routers as they are added.
+  app.use('/api/v1/auth', createAuthRouter());
+  app.use('/api/v1', verifyCsrf);
 
   // JSON 404 for any unmatched API route (never leak HTML or stack traces).
   app.use('/api', (_req: Request, res: Response) => {
