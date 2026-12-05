@@ -80,7 +80,5 @@ export const authService = {
   },
 };
 
-// A valid Argon2id hash of a random string, used only for timing-safe failures.
-const DUMMY_HASH =
-  '$argon2id$v=19$m=19456,t=2,p=1$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA$' +
-  'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+// A valid bcrypt hash of a random string, used only for timing-safe failures.
+const DUMMY_HASH = '$2b$12$KUJAEQ.d6FLzMLRFHX2qeeLA8siqlU2XB8MAeW74RVx9Em4culSqS';

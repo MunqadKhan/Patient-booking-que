@@ -1,24 +1,27 @@
-import { hash, verify } from '@node-rs/argon2';
+import bcrypt from 'bcryptjs';
 
 /**
- * Password hashing with Argon2id (OWASP-recommended).
- * Hashes are self-describing (`$argon2id$...`), so verification works for any
+ * Password hashing with bcrypt (OWASP-recommended).
+ *
+ * Uses `bcryptjs` — a pure-JavaScript implementation with no native
+ * dependencies. This is deliberate: native modules (like @node-rs/argon2)
+ * can fail to load inside Vercel serverless functions because the runtime
+ * may not include the platform-specific `.node` binary in the bundle,
+ * crashing the function at module-load time. bcryptjs works identically
+ * across all environments.
+ *
+ * Hashes are self-describing (`$2b$...`), so verification works for any
  * hash produced by this module.
  */
-const ARGON2_OPTIONS = {
-  memoryCost: 19456, // 19 MiB
-  timeCost: 2,
-  parallelism: 1,
-  outputLen: 32,
-};
+const SALT_ROUNDS = 12;
 
 export async function hashPassword(plain: string): Promise<string> {
-  return hash(plain, ARGON2_OPTIONS);
+  return bcrypt.hash(plain, SALT_ROUNDS);
 }
 
 export async function verifyPassword(plain: string, storedHash: string): Promise<boolean> {
   try {
-    return await verify(storedHash, plain);
+    return await bcrypt.compare(plain, storedHash);
   } catch {
     // Malformed or unsupported hash — treat as a failed verification, never leak details.
     return false;

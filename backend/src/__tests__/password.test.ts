@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { hashPassword, verifyPassword } from '../modules/auth/password.js';
 
-describe('password hashing (Argon2id)', () => {
+describe('password hashing (bcrypt)', () => {
   it('hashes and verifies a correct password', async () => {
     const hash = await hashPassword('Str0ng!Passw0rd');
-    expect(hash.startsWith('$argon2id$')).toBe(true);
+    expect(hash.startsWith('$2b$')).toBe(true);
     expect(await verifyPassword('Str0ng!Passw0rd', hash)).toBe(true);
   });
 
