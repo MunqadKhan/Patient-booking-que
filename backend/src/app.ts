@@ -75,3 +75,8 @@ export function createApp(): Express {
 
   return app;
 }
+
+// Vercel "node" framework entrypoint: export the Express app instance as the
+// default handler so the serverless function serves every route directly at
+// the root path (no vercel.json rewrite required).
+export default createApp();
