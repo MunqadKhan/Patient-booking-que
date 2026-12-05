@@ -27,6 +27,7 @@ export interface AppConfig {
   notificationMode: string;
   emailMode: string;
   paymentMode: string;
+  databaseUrl: string;
 }
 
 export const appConfig: AppConfig = {
@@ -37,6 +38,7 @@ export const appConfig: AppConfig = {
   notificationMode: process.env.NOTIFICATION_MODE ?? 'mock',
   emailMode: process.env.EMAIL_MODE ?? 'mock',
   paymentMode: process.env.PAYMENT_MODE ?? 'mock',
+  databaseUrl: required('DATABASE_URL'),
 };
 
 /**

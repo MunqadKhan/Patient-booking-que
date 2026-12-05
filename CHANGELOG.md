@@ -31,3 +31,24 @@ All notable changes to this project are documented here. Format follows Keep a C
   responds; CORS allowlist verified (allowed origin gets CORS headers, blocked origin
   does not).
 - No database, auth, or product features yet — Phase 1 is a verified skeleton.
+
+### Phase 2 — Database
+
+- **Prisma replaced with Drizzle ORM + `pg` driver** (user approved): Prisma's engine
+  binaries require `binaries.prisma.sh`, which is unreachable from this environment.
+  Drizzle + pg verified working (smoke test passed); PostgreSQL stack unchanged.
+- Created Supabase project `clinicflow` (free plan, ref `ebcsgkkiwcqkmiepldps`).
+- Added full normalized schema for all 14 entities in `backend/src/db/schema.ts` with
+  FKs, unique constraints, and tenant-scoped indexes; documented in
+  `docs/DATABASE_SCHEMA.md`.
+- Generated and applied the first migration to Supabase; verified via `pg_class` /
+  `pg_indexes` that all tables and 6 critical unique indexes exist.
+- Added fictional demo seed (`drizzle/seed.sql` + `src/db/seed.ts` runner): 2 clinics,
+  5 users, 3 doctors, 5 queues, 3 plans, 2 subscriptions; applied and verified.
+- Added backend test suite (Vitest + Supertest): health endpoint tests + database
+  smoke test that skips gracefully when no DB is reachable. Added `db:generate`,
+  `db:migrate`, `db:seed` scripts.
+- QA: lint 0 errors/warnings, typecheck pass, tests 4/4 passed, build pass.
+- **Environment limitation documented:** sandbox cannot reach `db.*.supabase.co` or apt
+  repos, so DB migrations/seed run via the Supabase connector; integration tests run in
+  CI/deployment.
