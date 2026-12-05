@@ -1,7 +1,7 @@
 -- ============================================================================
 -- ClinicFlow demo seed data — FICTIONAL DEMO DATA ONLY.
 -- All people, clinics, and phone numbers are invented for development and QA.
--- Password for all seeded users: Demo@123456 (hashed with scrypt).
+-- Password for all seeded users: Demo@123456 (hashed with Argon2id).
 -- Never use this data in production.
 -- ============================================================================
 
@@ -14,19 +14,19 @@ ON CONFLICT (id) DO NOTHING;
 
 -- Platform super admin (fictional)
 INSERT INTO users (id, email, password_hash, full_name, role, clinic_id, is_active) VALUES
-  ('11111111-1111-1111-1111-111111111111', 'admin@clinicflow.demo', 'scrypt$16384,8,1$51b57f4a9ea69fdd75b766a8de52cab0$0d1e9f8c2bdef7a1ce6f64641285bf4dd5e5c4aad20e61784c553e7785262f6ba139fc659b0274d44421a81c6144e3cc789f4c302c3f78b903501beedce82012', 'Platform Admin', 'SUPER_ADMIN', NULL, true)
+  ('11111111-1111-1111-1111-111111111111', 'admin@clinicflow.demo', '$argon2id$v=19$m=19456,t=2,p=1$nWUdLRPuwb+U4lReOEV04A$qFx/yxurYLPa8gClpLXxkNTsMNaREd2QrRrhjDjqGUs', 'Platform Admin', 'SUPER_ADMIN', NULL, true)
 ON CONFLICT (email) DO NOTHING;
 
 -- Clinic owners (fictional)
 INSERT INTO users (id, email, password_hash, full_name, role, clinic_id, is_active) VALUES
-  ('22222222-2222-2222-2222-222222222222', 'owner1@clinicflow.demo', 'scrypt$16384,8,1$51b57f4a9ea69fdd75b766a8de52cab0$0d1e9f8c2bdef7a1ce6f64641285bf4dd5e5c4aad20e61784c553e7785262f6ba139fc659b0274d44421a81c6144e3cc789f4c302c3f78b903501beedce82012', 'Fatima Ali', 'CLINIC_OWNER', '33333333-3333-3333-3333-333333333333', true),
-  ('22222222-2222-2222-2222-222222222223', 'owner2@clinicflow.demo', 'scrypt$16384,8,1$51b57f4a9ea69fdd75b766a8de52cab0$0d1e9f8c2bdef7a1ce6f64641285bf4dd5e5c4aad20e61784c553e7785262f6ba139fc659b0274d44421a81c6144e3cc789f4c302c3f78b903501beedce82012', 'Bilal Khan', 'CLINIC_OWNER', '44444444-4444-4444-4444-444444444444', true)
+  ('22222222-2222-2222-2222-222222222222', 'owner1@clinicflow.demo', '$argon2id$v=19$m=19456,t=2,p=1$nWUdLRPuwb+U4lReOEV04A$qFx/yxurYLPa8gClpLXxkNTsMNaREd2QrRrhjDjqGUs', 'Fatima Ali', 'CLINIC_OWNER', '33333333-3333-3333-3333-333333333333', true),
+  ('22222222-2222-2222-2222-222222222223', 'owner2@clinicflow.demo', '$argon2id$v=19$m=19456,t=2,p=1$nWUdLRPuwb+U4lReOEV04A$qFx/yxurYLPa8gClpLXxkNTsMNaREd2QrRrhjDjqGUs', 'Bilal Khan', 'CLINIC_OWNER', '44444444-4444-4444-4444-444444444444', true)
 ON CONFLICT (email) DO NOTHING;
 
 -- Receptionists (fictional)
 INSERT INTO users (id, email, password_hash, full_name, role, clinic_id, is_active) VALUES
-  ('22222222-2222-2222-2222-222222222224', 'reception1@clinicflow.demo', 'scrypt$16384,8,1$51b57f4a9ea69fdd75b766a8de52cab0$0d1e9f8c2bdef7a1ce6f64641285bf4dd5e5c4aad20e61784c553e7785262f6ba139fc659b0274d44421a81c6144e3cc789f4c302c3f78b903501beedce82012', 'Sana Malik', 'RECEPTIONIST', '33333333-3333-3333-3333-333333333333', true),
-  ('22222222-2222-2222-2222-222222222225', 'reception2@clinicflow.demo', 'scrypt$16384,8,1$51b57f4a9ea69fdd75b766a8de52cab0$0d1e9f8c2bdef7a1ce6f64641285bf4dd5e5c4aad20e61784c553e7785262f6ba139fc659b0274d44421a81c6144e3cc789f4c302c3f78b903501beedce82012', 'Hira Noor', 'RECEPTIONIST', '44444444-4444-4444-4444-444444444444', true)
+  ('22222222-2222-2222-2222-222222222224', 'reception1@clinicflow.demo', '$argon2id$v=19$m=19456,t=2,p=1$nWUdLRPuwb+U4lReOEV04A$qFx/yxurYLPa8gClpLXxkNTsMNaREd2QrRrhjDjqGUs', 'Sana Malik', 'RECEPTIONIST', '33333333-3333-3333-3333-333333333333', true),
+  ('22222222-2222-2222-2222-222222222225', 'reception2@clinicflow.demo', '$argon2id$v=19$m=19456,t=2,p=1$nWUdLRPuwb+U4lReOEV04A$qFx/yxurYLPa8gClpLXxkNTsMNaREd2QrRrhjDjqGUs', 'Hira Noor', 'RECEPTIONIST', '44444444-4444-4444-4444-444444444444', true)
 ON CONFLICT (email) DO NOTHING;
 
 -- Clinics (fictional demo clinics)
