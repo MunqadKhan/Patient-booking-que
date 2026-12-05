@@ -13,6 +13,9 @@ import * as schema from './schema.js';
 export function createDatabase() {
   const pool = new pg.Pool({
     connectionString: appConfig.databaseUrl,
+    // Supabase Postgres requires SSL for all external connections; without it
+    // the pool is rejected and every query throws (surfaced as HTTP 500).
+    ssl: true,
     max: 10,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 10000,
